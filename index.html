@@ -1,0 +1,2433 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <title>
+    Zotadress.re - L'annuaire cartographique de La Réunion
+  </title>
+
+
+  <!-- Leaflet -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+  >
+
+
+  <!-- Marker Cluster -->
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.css"
+  >
+
+
+  <!-- Font Awesome -->
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+  >
+
+
+  <!-- Font -->
+  <link
+    rel="preconnect"
+    href="https://fonts.googleapis.com"
+  >
+
+  <link
+    rel="preconnect"
+    href="https://fonts.gstatic.com"
+    crossorigin
+  >
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  >
+
+
+  <link
+    rel="stylesheet"
+    href="style.css"
+  >
+
+</head>
+
+
+<body>
+
+
+  <!-- =====================================================
+       NAVIGATION
+  ====================================================== -->
+
+  <header class="navbar">
+
+    <div class="nav-container">
+
+      <div class="brand">
+
+        <span class="logo-title">
+
+          Zotadress<span
+            id="secret-trigger"
+            title="Zotadress"
+          >.re</span>
+
+        </span>
+
+        <span class="logo-sub">
+          L'annuaire cartographique de La Réunion
+        </span>
+
+      </div>
+
+
+      <div class="nav-links">
+
+        <a
+          href="#"
+          id="btn-open-client"
+          class="account-nav-button"
+        >
+
+          <span
+            class="account-nav-status"
+            id="account-nav-status"
+          ></span>
+
+          <i class="fa-regular fa-user"></i>
+
+          <span id="account-nav-label">
+            Mon compte
+          </span>
+
+        </a>
+
+
+        <a
+          href="#"
+          class="btn-nav-pro"
+          id="btn-open-pro"
+        >
+
+          <i class="fa-solid fa-building"></i>
+
+          Référencer / Revendiquer
+
+        </a>
+
+      </div>
+
+    </div>
+
+  </header>
+
+
+  <!-- =====================================================
+       HERO
+  ====================================================== -->
+
+  <section class="hero">
+
+    <div class="hero-content">
+
+      <h1>
+
+        Toutes les entreprises de l'île,<br>
+
+        sur une carte.
+
+      </h1>
+
+
+      <p class="hero-sub">
+
+        Zotadress.re réunit artisans, commerces,
+        restaurants et prestataires de La Réunion
+        sur une carte interactive unique.
+
+      </p>
+
+
+      <div class="search-bar">
+
+        <div class="search-input">
+
+          <i class="fa-solid fa-magnifying-glass"></i>
+
+          <input
+            type="text"
+            id="search-query"
+            placeholder="Rechercher une entreprise, une activité..."
+          >
+
+        </div>
+
+
+        <div class="search-select geo-search-select">
+
+          <i class="fa-solid fa-location-dot"></i>
+
+          <div class="geo-filter-cascade geo-filter-cascade-desktop" id="desktop-geo-filters">
+
+            <div class="zota-select" data-geo-select="desktop-commune">
+              <button type="button" class="zota-select-trigger" aria-haspopup="listbox" aria-expanded="false">
+                <span class="zota-select-value">Toute La Réunion</span>
+                <i class="fa-solid fa-chevron-down"></i>
+              </button>
+              <div class="zota-select-menu" role="listbox"></div>
+            </div>
+
+            <div class="zota-select" data-geo-select="desktop-locality" hidden>
+              <button type="button" class="zota-select-trigger" aria-haspopup="listbox" aria-expanded="false">
+                <span class="zota-select-value">Toute la commune</span>
+                <i class="fa-solid fa-chevron-down"></i>
+              </button>
+              <div class="zota-select-menu" role="listbox"></div>
+            </div>
+
+            <input type="hidden" id="search-city" value="">
+
+          </div>
+
+        </div>
+
+
+        <button
+          type="button"
+          class="btn-search"
+          id="search-button"
+        >
+
+          Rechercher
+
+        </button>
+
+      </div>
+
+      <div class="mobile-search-tools" aria-label="Filtres de recherche mobiles">
+        <button type="button" class="mobile-filter-trigger" id="mobile-filter-trigger" aria-expanded="false" aria-controls="mobile-filter-sheet">
+          <i class="fa-solid fa-sliders"></i>
+          <span>Filtres</span>
+          <span class="mobile-filter-count" id="mobile-filter-count" hidden>0</span>
+        </button>
+        <div class="mobile-filter-summary" id="mobile-filter-summary">Toute l'île • Toutes les catégories</div>
+      </div>
+
+
+      <div class="stats-row">
+
+        <div class="stat-item">
+
+          <strong
+            class="counter"
+            id="business-count"
+            data-target="0"
+          >
+            0
+          </strong>
+
+          <span>
+            entreprises répertoriées
+          </span>
+
+        </div>
+
+
+        <div class="stat-item">
+
+          <strong
+            class="counter"
+            id="commune-count"
+            data-target="0"
+          >
+            0
+          </strong>
+
+          <span>
+            communes couvertes
+          </span>
+
+        </div>
+
+
+        <div class="stat-item">
+
+          <strong
+            class="counter"
+            id="category-count"
+            data-target="0"
+          >
+            0
+          </strong>
+
+          <span>
+            activités référencées
+          </span>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- =====================================================
+       FILTRES
+  ====================================================== -->
+
+  <section class="filter-section">
+
+    <div class="filter-container">
+
+      <button
+        class="chip active"
+        data-category="all"
+        aria-pressed="true"
+      >
+
+        <i class="fa-solid fa-border-all"></i>
+
+        Toutes
+
+      </button>
+
+
+      <button
+        class="chip"
+        data-category="food"
+        aria-pressed="false"
+      >
+
+        <span class="dot red"></span>
+
+        Restaurant / Bar
+
+      </button>
+
+
+      <button
+        class="chip"
+        data-category="tourism"
+        aria-pressed="false"
+      >
+
+        <span class="dot green"></span>
+
+        Tourisme / Nature
+
+      </button>
+
+
+      <button
+        class="chip"
+        data-category="wellness"
+        aria-pressed="false"
+      >
+
+        <span class="dot teal"></span>
+
+        Bien-être
+
+      </button>
+
+
+      <button
+        class="chip"
+        data-category="commerce"
+        aria-pressed="false"
+      >
+
+        <span class="dot yellow"></span>
+
+        Artisanat / Commerce
+
+      </button>
+
+
+      <button
+        class="chip"
+        data-category="services"
+        aria-pressed="false"
+      >
+
+        <span class="dot grey"></span>
+
+        Bâtiment / Services
+
+      </button>
+
+    </div>
+
+  </section>
+
+
+  <!-- =====================================================
+       FILTRES MOBILES
+  ====================================================== -->
+  <div class="mobile-filter-overlay" id="mobile-filter-overlay" aria-hidden="true"></div>
+
+  <aside class="mobile-filter-sheet" id="mobile-filter-sheet" aria-hidden="true" aria-label="Filtres de recherche">
+    <div class="mobile-filter-handle" aria-hidden="true"></div>
+    <div class="mobile-filter-head">
+      <div>
+        <span class="mobile-filter-eyebrow">Affiner la recherche</span>
+        <h2>Filtres</h2>
+      </div>
+      <button type="button" class="mobile-filter-close" id="mobile-filter-close" aria-label="Fermer les filtres"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+
+    <div class="mobile-filter-body">
+      <div class="mobile-filter-field mobile-geo-filter-field">
+        <span><i class="fa-solid fa-location-dot"></i> Localisation</span>
+
+        <div class="geo-filter-cascade geo-filter-cascade-mobile" id="mobile-geo-filters">
+
+          <div class="zota-select zota-select-mobile" data-geo-select="mobile-commune">
+            <button type="button" class="zota-select-trigger" aria-haspopup="listbox" aria-expanded="false">
+              <span class="zota-select-value">Toute La Réunion</span>
+              <i class="fa-solid fa-chevron-down"></i>
+            </button>
+            <div class="zota-select-menu" role="listbox"></div>
+          </div>
+
+          <div class="zota-select zota-select-mobile" data-geo-select="mobile-locality" hidden>
+            <button type="button" class="zota-select-trigger" aria-haspopup="listbox" aria-expanded="false">
+              <span class="zota-select-value">Toute la commune</span>
+              <i class="fa-solid fa-chevron-down"></i>
+            </button>
+            <div class="zota-select-menu" role="listbox"></div>
+          </div>
+
+          <input type="hidden" id="mobile-filter-city" value="">
+
+        </div>
+      </div>
+
+      <fieldset class="mobile-category-fieldset">
+        <legend><i class="fa-solid fa-shapes"></i> Catégorie</legend>
+        <div class="mobile-category-grid">
+          <button type="button" class="mobile-category-option active" data-mobile-category="all"><i class="fa-solid fa-border-all"></i><span>Toutes</span></button>
+          <button type="button" class="mobile-category-option" data-mobile-category="food"><i class="fa-solid fa-utensils"></i><span>Restaurant / Bar</span></button>
+          <button type="button" class="mobile-category-option" data-mobile-category="tourism"><i class="fa-solid fa-mountain-sun"></i><span>Tourisme / Nature</span></button>
+          <button type="button" class="mobile-category-option" data-mobile-category="wellness"><i class="fa-solid fa-spa"></i><span>Bien-être</span></button>
+          <button type="button" class="mobile-category-option" data-mobile-category="commerce"><i class="fa-solid fa-store"></i><span>Artisanat / Commerce</span></button>
+          <button type="button" class="mobile-category-option" data-mobile-category="services"><i class="fa-solid fa-screwdriver-wrench"></i><span>Bâtiment / Services</span></button>
+        </div>
+      </fieldset>
+    </div>
+
+    <div class="mobile-filter-actions">
+      <button type="button" class="mobile-filter-reset" id="mobile-filter-reset">Réinitialiser</button>
+      <button type="button" class="mobile-filter-apply" id="mobile-filter-apply"><i class="fa-solid fa-check"></i> Appliquer</button>
+    </div>
+  </aside>
+
+
+  <!-- =====================================================
+       FEEDBACK RECHERCHE
+  ====================================================== -->
+
+  <section
+    id="search-feedback"
+    class="search-feedback"
+    style="display:none;"
+  >
+
+    <div class="search-feedback-inner">
+
+      <div>
+
+        <strong id="search-feedback-title">
+          Résultats de recherche
+        </strong>
+
+        <p id="search-feedback-text">
+          0 résultat trouvé
+        </p>
+
+      </div>
+
+
+      <button
+        id="clear-search-button"
+        type="button"
+      >
+
+        <i class="fa-solid fa-xmark"></i>
+
+        Effacer la recherche
+
+      </button>
+
+    </div>
+
+  </section>
+
+
+  <!-- =====================================================
+       CARTE + LISTE
+  ====================================================== -->
+
+  <main class="main-layout">
+
+    <div class="map-wrapper">
+
+      <div id="map"></div>
+
+    </div>
+
+
+    <aside
+      class="listings-wrapper"
+      id="listings-container"
+    >
+
+      <div class="listings-message">
+        Chargement…
+      </div>
+
+    </aside>
+
+  </main>
+
+
+  <!-- =====================================================
+       MODALE COMPTE
+  ====================================================== -->
+
+  <div
+    class="modal-overlay"
+    id="client-modal"
+  >
+
+    <div class="modal-box account-modal">
+
+      <button class="modal-close">
+        &times;
+      </button>
+
+
+      <!-- =================================================
+           UTILISATEUR NON CONNECTÉ
+      ================================================== -->
+
+      <div id="account-auth-view">
+
+        <div class="modal-heading">
+
+          <div class="modal-heading-icon">
+
+            <i class="fa-regular fa-user"></i>
+
+          </div>
+
+          <div>
+
+            <h2>
+              Mon compte Zotadress
+            </h2>
+
+            <p>
+              Connectez-vous ou créez votre compte.
+            </p>
+
+          </div>
+
+        </div>
+
+
+        <!-- MESSAGE AFFICHÉ SI L'UTILISATEUR VIENT DEPUIS
+             "RÉFÉRENCER / REVENDIQUER" -->
+
+        <div
+          class="auth-intent-banner"
+          id="auth-intent-banner"
+          style="display:none;"
+        >
+
+          <div class="auth-intent-icon">
+
+            <i class="fa-solid fa-building-circle-check"></i>
+
+          </div>
+
+
+          <div>
+
+            <strong>
+              Vous êtes presque prêt à gérer votre établissement
+            </strong>
+
+            <p>
+              Connectez-vous ou créez votre compte.
+              Zotadress vous ramènera automatiquement
+              à la revendication juste après.
+            </p>
+
+          </div>
+
+        </div>
+
+
+        <div class="modal-tabs">
+
+          <button
+            class="tab-btn active"
+            data-tab="tab-login"
+          >
+
+            Connexion
+
+          </button>
+
+
+          <button
+            class="tab-btn"
+            data-tab="tab-register"
+          >
+
+            Créer un compte
+
+          </button>
+
+        </div>
+
+
+        <!-- =================================================
+             CONNEXION
+        ================================================== -->
+
+        <div
+          id="tab-login"
+          class="tab-content"
+          style="display:block;"
+        >
+
+          <form
+            id="form-login"
+            class="modal-form"
+          >
+
+            <div class="form-group">
+
+              <label>
+                Adresse email
+              </label>
+
+              <input
+                type="email"
+                id="login-email"
+                required
+                autocomplete="email"
+                placeholder="vous@exemple.fr"
+              >
+
+            </div>
+
+
+            <div class="form-group">
+
+              <label>
+                Mot de passe
+              </label>
+
+              <input
+                type="password"
+                id="login-password"
+                required
+                autocomplete="current-password"
+                placeholder="••••••••"
+              >
+
+            </div>
+
+
+            <div
+              id="login-message"
+              class="form-message"
+            ></div>
+
+
+            <button
+              type="submit"
+              class="btn-primary"
+            >
+
+              <i class="fa-solid fa-right-to-bracket"></i>
+
+              Se connecter
+
+            </button>
+
+
+            <button
+              type="button"
+              class="btn-text"
+              id="btn-forgot-password"
+            >
+
+              Mot de passe oublié ?
+
+            </button>
+
+          </form>
+
+        </div>
+
+
+        <!-- =================================================
+             CRÉATION DE COMPTE
+        ================================================== -->
+
+        <div
+          id="tab-register"
+          class="tab-content"
+          style="display:none;"
+        >
+
+          <form
+            id="form-register"
+            class="modal-form"
+          >
+
+            <div class="form-group">
+
+              <label>
+                Prénom et nom
+              </label>
+
+              <input
+                type="text"
+                id="register-name"
+                required
+                autocomplete="name"
+                placeholder="Jean Dupont"
+              >
+
+            </div>
+
+
+            <div class="form-group">
+
+              <label>
+                Adresse email
+              </label>
+
+              <input
+                type="email"
+                id="register-email"
+                required
+                autocomplete="email"
+                placeholder="jean@exemple.fr"
+              >
+
+            </div>
+
+
+            <div class="form-group">
+
+              <label>
+                Téléphone
+              </label>
+
+              <input
+                type="tel"
+                id="register-phone"
+                autocomplete="tel"
+                placeholder="06 92 XX XX XX"
+              >
+
+            </div>
+
+
+            <div class="form-group">
+
+              <label>
+                Mot de passe
+              </label>
+
+              <input
+                type="password"
+                id="register-password"
+                required
+                minlength="8"
+                autocomplete="new-password"
+                placeholder="8 caractères minimum"
+              >
+
+            </div>
+
+
+            <!-- =============================================
+                 CHOIX DU TYPE DE COMPTE
+            ============================================== -->
+
+            <div class="account-type-selector">
+
+              <p class="account-type-title">
+
+                Quel usage souhaitez-vous faire de Zotadress ?
+
+              </p>
+
+
+              <!-- COMPTE PERSONNEL -->
+
+              <label
+                class="account-type-card selected"
+                data-account-type-card="client"
+              >
+
+                <input
+                  type="radio"
+                  name="register-account-type"
+                  value="client"
+                  checked
+                >
+
+
+                <span class="account-type-icon">
+
+                  <i class="fa-regular fa-user"></i>
+
+                </span>
+
+
+                <span class="account-type-copy">
+
+                  <strong>
+                    Compte personnel
+                  </strong>
+
+                  <small>
+                    Utiliser Zotadress comme visiteur
+                    et retrouver vos services préférés.
+                  </small>
+
+                </span>
+
+
+                <span class="account-type-check">
+
+                  <i class="fa-solid fa-circle-check"></i>
+
+                </span>
+
+              </label>
+
+
+              <!-- COMPTE PROFESSIONNEL -->
+
+              <label
+                class="account-type-card pro-card"
+                data-account-type-card="pro"
+              >
+
+                <input
+                  type="radio"
+                  name="register-account-type"
+                  value="pro"
+                  id="register-pro"
+                >
+
+
+                <span class="account-type-icon pro">
+
+                  <i class="fa-solid fa-building"></i>
+
+                </span>
+
+
+                <span class="account-type-copy">
+
+                  <strong>
+                    Je suis professionnel
+                  </strong>
+
+                  <small>
+                    Revendiquer une fiche existante,
+                    ajouter mon établissement
+                    ou gérer mon entreprise.
+                  </small>
+
+                </span>
+
+
+                <span class="account-type-check">
+
+                  <i class="fa-solid fa-circle-check"></i>
+
+                </span>
+
+              </label>
+
+            </div>
+
+
+            <div
+              id="register-message"
+              class="form-message"
+            ></div>
+
+
+            <button
+              type="submit"
+              class="btn-primary"
+            >
+
+              Créer mon compte
+
+            </button>
+
+          </form>
+
+        </div>
+
+      </div>
+
+
+      <!-- =================================================
+           UTILISATEUR CONNECTÉ
+      ================================================== -->
+
+      <div
+        id="account-connected-view"
+        style="display:none;"
+      >
+
+        <div class="account-user-header">
+
+          <div class="account-avatar">
+
+            <i class="fa-solid fa-user"></i>
+
+          </div>
+
+
+          <div>
+
+            <h2 id="account-user-name">
+              Mon compte
+            </h2>
+
+            <p id="account-user-email">
+              -
+            </p>
+
+          </div>
+
+        </div>
+
+
+        <div class="account-section">
+
+          <div class="account-section-title">
+
+            <div>
+
+              <h3>
+                Mes entreprises
+              </h3>
+
+              <p>
+                Établissements dont vous avez obtenu la gestion.
+              </p>
+
+            </div>
+
+          </div>
+
+
+          <div
+            id="owned-businesses-list"
+            class="account-list"
+          >
+
+            <div class="mini-loading">
+              Chargement…
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <div class="account-section">
+
+          <div class="account-section-title">
+
+            <div>
+
+              <h3>
+                Mes demandes
+              </h3>
+
+              <p>
+                Suivez vos revendications.
+              </p>
+
+            </div>
+
+          </div>
+
+
+          <div
+            id="my-claims-list"
+            class="account-list"
+          ></div>
+
+        </div>
+
+
+        <button
+          type="button"
+          class="btn-admin-account"
+          id="btn-open-admin-from-account"
+          style="display:none;"
+        >
+
+          <i class="fa-solid fa-shield-halved"></i>
+
+          Ouvrir l'administration
+
+        </button>
+
+
+        <button
+          type="button"
+          class="btn-secondary danger"
+          id="btn-logout"
+        >
+
+          <i class="fa-solid fa-right-from-bracket"></i>
+
+          Se déconnecter
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- =====================================================
+       MODALE PRO
+  ====================================================== -->
+
+  <div
+    class="modal-overlay"
+    id="pro-modal"
+  >
+
+    <div class="modal-box modal-lg pro-modal">
+
+      <button class="modal-close">
+        &times;
+      </button>
+
+
+      <!-- =================================================
+           ÉTAPE 1 : RECHERCHE DE L'ENTREPRISE
+      ================================================== -->
+
+      <div
+        class="pro-step"
+        id="pro-step-search"
+      >
+
+        <div class="modal-heading">
+
+          <div class="modal-heading-icon pro">
+
+            <i class="fa-solid fa-building-circle-check"></i>
+
+          </div>
+
+
+          <div>
+
+            <h2>
+              Gérer mon établissement
+            </h2>
+
+            <p>
+              Recherchez votre entreprise par SIRET ou SIREN.
+            </p>
+
+          </div>
+
+        </div>
+
+
+        <div class="pro-security-banner">
+
+          <i class="fa-solid fa-shield-halved"></i>
+
+          <div>
+
+            <strong>
+              Revendication sécurisée
+            </strong>
+
+            <p>
+              Aucun accès à une entreprise n'est accordé
+              automatiquement. Votre identité et votre lien
+              avec l'établissement doivent être vérifiés.
+            </p>
+
+          </div>
+
+        </div>
+
+
+        <div class="form-group">
+
+          <label>
+            SIRET ou SIREN
+          </label>
+
+
+          <div class="siret-search-input">
+
+            <input
+              type="text"
+              id="siret-input"
+              inputmode="numeric"
+              placeholder="Ex : 123 456 789 00012"
+            >
+
+
+            <button
+              type="button"
+              class="btn-search-siret"
+              id="btn-search-siret"
+            >
+
+              Rechercher
+
+            </button>
+
+          </div>
+
+        </div>
+
+
+        <div
+          id="siret-results"
+          class="company-search-results"
+        ></div>
+
+
+        <div
+          id="siret-not-found"
+          class="not-found-action"
+          style="display:none;"
+        >
+
+          <div class="not-found-icon">
+
+            <i class="fa-solid fa-circle-question"></i>
+
+          </div>
+
+
+          <div>
+
+            <h3>
+              Établissement introuvable
+            </h3>
+
+            <p>
+              Si cette entreprise existe réellement,
+              vous pouvez demander son ajout.
+            </p>
+
+          </div>
+
+
+          <button
+            type="button"
+            class="btn-primary btn-auto"
+            id="btn-go-create-form"
+          >
+
+            Demander l'ajout
+
+          </button>
+
+        </div>
+
+      </div>
+
+
+      <!-- =================================================
+           ÉTAPE 2 : REVENDICATION
+      ================================================== -->
+
+      <div
+        class="pro-step"
+        id="pro-step-claim"
+        style="display:none;"
+      >
+
+        <button
+          type="button"
+          class="btn-back"
+          id="btn-back-claim"
+        >
+
+          <i class="fa-solid fa-arrow-left"></i>
+
+          Retour
+
+        </button>
+
+
+        <div class="claim-company-summary">
+
+          <span>
+            Vous souhaitez revendiquer
+          </span>
+
+          <h3 id="claim-company-name">
+            -
+          </h3>
+
+          <p id="claim-company-address">
+            -
+          </p>
+
+          <small id="claim-company-siret">
+            -
+          </small>
+
+        </div>
+
+
+        <form id="claim-form">
+
+
+          <div class="section-heading">
+
+            <span class="section-number">
+              1
+            </span>
+
+
+            <div>
+
+              <h3>
+                Vos coordonnées
+              </h3>
+
+              <p>
+                Elles ne seront pas affichées publiquement.
+              </p>
+
+            </div>
+
+          </div>
+
+
+          <div class="form-row">
+
+            <div class="form-group">
+
+              <label>
+                Prénom et nom *
+              </label>
+
+              <input
+                type="text"
+                id="claim-full-name"
+                required
+              >
+
+            </div>
+
+
+            <div class="form-group">
+
+              <label>
+                Téléphone
+              </label>
+
+              <input
+                type="tel"
+                id="claim-phone"
+              >
+
+            </div>
+
+          </div>
+
+
+          <div class="section-heading">
+
+            <span class="section-number">
+              2
+            </span>
+
+
+            <div>
+
+              <h3>
+                Vérification d'identité
+              </h3>
+
+              <p>
+                Ces fichiers sont stockés dans un espace privé.
+              </p>
+
+            </div>
+
+          </div>
+
+
+          <div class="verification-upload-grid">
+
+            <label
+              class="verification-upload"
+              id="selfie-upload-label"
+            >
+
+              <input
+                type="file"
+                id="claim-selfie"
+                accept="image/jpeg,image/png,image/webp"
+                capture="user"
+                required
+              >
+
+
+              <div class="upload-icon">
+
+                <i class="fa-solid fa-camera"></i>
+
+              </div>
+
+
+              <strong>
+                Photo du demandeur
+              </strong>
+
+              <span>
+                Photo récente et nette de votre visage
+              </span>
+
+              <small id="selfie-file-name">
+                JPEG, PNG ou WebP · 5 Mo max
+              </small>
+
+            </label>
+
+
+            <label
+              class="verification-upload"
+              id="identity-upload-label"
+            >
+
+              <input
+                type="file"
+                id="claim-identity"
+                accept="image/jpeg,image/png,image/webp,application/pdf"
+                required
+              >
+
+
+              <div class="upload-icon">
+
+                <i class="fa-solid fa-id-card"></i>
+
+              </div>
+
+
+              <strong>
+                Pièce d'identité
+              </strong>
+
+              <span>
+                Document lisible permettant la vérification
+              </span>
+
+              <small id="identity-file-name">
+                JPEG, PNG, WebP ou PDF · 5 Mo max
+              </small>
+
+            </label>
+
+          </div>
+
+
+          <div class="privacy-notice">
+
+            <i class="fa-solid fa-lock"></i>
+
+            <p>
+              Ces documents sont utilisés uniquement pour
+              vérifier votre demande et ne sont jamais affichés
+              publiquement.
+            </p>
+
+          </div>
+
+
+          <label class="checkbox-row legal">
+
+            <input
+              type="checkbox"
+              id="claim-certification"
+              required
+            >
+
+            <span>
+              Je certifie être habilité à agir pour cet
+              établissement et que les informations transmises
+              sont exactes.
+            </span>
+
+          </label>
+
+
+          <div
+            id="claim-message"
+            class="form-message"
+          ></div>
+
+
+          <button
+            type="submit"
+            class="btn-primary"
+            id="btn-submit-claim"
+          >
+
+            <i class="fa-solid fa-paper-plane"></i>
+
+            Envoyer ma demande
+
+          </button>
+
+        </form>
+
+      </div>
+
+
+      <!-- =================================================
+           ÉTAPE 3 : AJOUT D'UNE ENTREPRISE ABSENTE
+      ================================================== -->
+
+      <div
+        class="pro-step"
+        id="pro-step-create"
+        style="display:none;"
+      >
+
+        <button
+          type="button"
+          class="btn-back"
+          id="btn-back-create"
+        >
+
+          <i class="fa-solid fa-arrow-left"></i>
+
+          Retour
+
+        </button>
+
+
+        <div class="modal-heading compact">
+
+          <div class="modal-heading-icon">
+
+            <i class="fa-solid fa-store"></i>
+
+          </div>
+
+
+          <div>
+
+            <h2>
+              Ajouter un établissement
+            </h2>
+
+            <p>
+              La demande sera vérifiée avant publication.
+            </p>
+
+          </div>
+
+        </div>
+
+
+        <form id="new-business-form">
+
+          <div class="form-row">
+
+            <div class="form-group">
+
+              <label>
+                SIRET *
+              </label>
+
+              <input
+                type="text"
+                id="new-business-siret"
+                required
+                inputmode="numeric"
+              >
+
+            </div>
+
+
+            <div class="form-group">
+
+              <label>
+                Nom de l'établissement *
+              </label>
+
+              <input
+                type="text"
+                id="new-business-name"
+                required
+              >
+
+            </div>
+
+          </div>
+
+
+          <div class="form-group">
+
+            <label>
+              Adresse *
+            </label>
+
+            <input
+              type="text"
+              id="new-business-address"
+              required
+            >
+
+          </div>
+
+
+          <div class="form-row">
+
+            <div class="form-group">
+
+              <label>
+                Code postal *
+              </label>
+
+              <input
+                type="text"
+                id="new-business-postal"
+                required
+              >
+
+            </div>
+
+
+            <div class="form-group">
+
+              <label>
+                Commune *
+              </label>
+
+              <select id="new-business-city" required>
+                <option value="">Sélectionnez une commune</option>
+                <option value="Bras-Panon">Bras-Panon</option>
+                <option value="Cilaos">Cilaos</option>
+                <option value="Entre-Deux">Entre-Deux</option>
+                <option value="L'Étang-Salé">L'Étang-Salé</option>
+                <option value="La Plaine-des-Palmistes">La Plaine-des-Palmistes</option>
+                <option value="La Possession">La Possession</option>
+                <option value="Le Port">Le Port</option>
+                <option value="Le Tampon">Le Tampon</option>
+                <option value="Les Avirons">Les Avirons</option>
+                <option value="Les Trois-Bassins">Les Trois-Bassins</option>
+                <option value="Petite-Île">Petite-Île</option>
+                <option value="Saint-André">Saint-André</option>
+                <option value="Saint-Benoît">Saint-Benoît</option>
+                <option value="Saint-Denis">Saint-Denis</option>
+                <option value="Saint-Joseph">Saint-Joseph</option>
+                <option value="Saint-Leu">Saint-Leu</option>
+                <option value="Saint-Louis">Saint-Louis</option>
+                <option value="Saint-Paul">Saint-Paul</option>
+                <option value="Saint-Philippe">Saint-Philippe</option>
+                <option value="Saint-Pierre">Saint-Pierre</option>
+                <option value="Sainte-Marie">Sainte-Marie</option>
+                <option value="Sainte-Rose">Sainte-Rose</option>
+                <option value="Sainte-Suzanne">Sainte-Suzanne</option>
+                <option value="Salazie">Salazie</option>
+              </select>
+
+            </div>
+
+          </div>
+
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Catégorie principale *</label>
+              <select id="new-business-category" required>
+                <option value="">Chargement des catégories…</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Activité *</label>
+              <select id="new-business-activity" required disabled>
+                <option value="">Choisissez d'abord une catégorie</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group business-location-group">
+            <div class="location-picker-heading">
+              <div>
+                <label>Emplacement sur la carte *</label>
+                <small>Placez le point exactement sur votre établissement. Vous pourrez le corriger plus tard.</small>
+              </div>
+              <button type="button" class="btn-location-center" id="btn-center-new-business-map">
+                <i class="fa-solid fa-location-crosshairs"></i> Centrer sur la commune
+              </button>
+            </div>
+            <div id="new-business-location-map" class="business-location-map"></div>
+            <div class="location-coordinate-row">
+              <span><i class="fa-solid fa-location-dot"></i> Déplacez le marqueur pour affiner la position</span>
+              <strong id="new-business-location-status">Position à définir</strong>
+            </div>
+            <input type="hidden" id="new-business-latitude">
+            <input type="hidden" id="new-business-longitude">
+          </div>
+
+
+          <div class="divider"></div>
+
+
+          <h3 class="sub-form-title">
+            Demandeur
+          </h3>
+
+
+          <div class="form-row">
+
+            <div class="form-group">
+
+              <label>
+                Prénom et nom *
+              </label>
+
+              <input
+                type="text"
+                id="new-request-name"
+                required
+              >
+
+            </div>
+
+
+            <div class="form-group">
+
+              <label>
+                Téléphone
+              </label>
+
+              <input
+                type="tel"
+                id="new-request-phone"
+              >
+
+            </div>
+
+          </div>
+
+
+          <div class="verification-upload-grid">
+
+            <label class="verification-upload">
+
+              <input
+                type="file"
+                id="new-request-selfie"
+                accept="image/jpeg,image/png,image/webp"
+                capture="user"
+                required
+              >
+
+
+              <div class="upload-icon">
+
+                <i class="fa-solid fa-camera"></i>
+
+              </div>
+
+
+              <strong>
+                Photo du demandeur
+              </strong>
+
+              <span>
+                JPEG, PNG ou WebP
+              </span>
+
+            </label>
+
+
+            <label class="verification-upload">
+
+              <input
+                type="file"
+                id="new-request-identity"
+                accept="image/jpeg,image/png,image/webp,application/pdf"
+                required
+              >
+
+
+              <div class="upload-icon">
+
+                <i class="fa-solid fa-id-card"></i>
+
+              </div>
+
+
+              <strong>
+                Pièce d'identité
+              </strong>
+
+              <span>
+                Image ou PDF
+              </span>
+
+            </label>
+
+          </div>
+
+
+          <label class="checkbox-row legal">
+
+            <input
+              type="checkbox"
+              id="new-business-certification"
+              required
+            >
+
+            <span>
+              Je certifie que cet établissement existe réellement
+              et que je suis habilité à demander son ajout.
+            </span>
+
+          </label>
+
+
+          <div
+            id="new-business-message"
+            class="form-message"
+          ></div>
+
+
+          <button
+            type="submit"
+            class="btn-primary"
+          >
+
+            Envoyer pour validation
+
+          </button>
+
+        </form>
+
+      </div>
+
+
+      <!-- =================================================
+           SUCCÈS
+      ================================================== -->
+
+      <div
+        class="pro-step request-success"
+        id="pro-step-success"
+        style="display:none;"
+      >
+
+        <div class="success-circle">
+
+          <i class="fa-solid fa-check"></i>
+
+        </div>
+
+
+        <h2 id="request-success-title">
+          Demande envoyée
+        </h2>
+
+
+        <p id="request-success-text">
+
+          Votre demande sera examinée par l'équipe Zotadress.
+
+        </p>
+
+
+        <button
+          type="button"
+          class="btn-primary btn-auto"
+          id="btn-close-success"
+        >
+
+          Terminer
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- =====================================================
+       FICHE PUBLIQUE ENTREPRISE
+  ====================================================== -->
+
+  <div class="business-profile-overlay" id="business-profile-modal" aria-hidden="true">
+    <div class="business-profile-shell">
+      <button type="button" class="business-profile-close" id="btn-close-business-profile" aria-label="Fermer">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div id="business-profile-content">
+        <div class="business-profile-loading">
+          <span class="map-loading-spinner"></span>
+          Chargement de la fiche…
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- =====================================================
+       ESPACE GERANT — EDITION DE LA FICHE
+  ====================================================== -->
+
+  <div class="business-editor-overlay" id="business-editor-modal" aria-hidden="true">
+    <div class="business-editor-shell">
+      <header class="business-editor-topbar">
+        <div>
+          <p class="business-editor-eyebrow">Espace professionnel</p>
+          <div class="business-editor-title-row">
+            <h2 id="business-editor-title">Gérer mon établissement</h2>
+            <span class="editor-current-plan-badge" id="editor-current-plan-badge">Essentiel</span>
+          </div>
+          <p id="business-editor-subtitle">Complétez votre fiche publique Zotadress.</p>
+        </div>
+        <div class="business-editor-top-actions">
+          <button type="button" class="btn-editor-preview" id="btn-preview-managed-business">
+            <i class="fa-regular fa-eye"></i>
+            Voir la fiche
+          </button>
+          <button type="button" class="business-editor-close" id="btn-close-business-editor" aria-label="Fermer">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      </header>
+
+      <div class="business-editor-body">
+        <aside class="business-editor-nav">
+          <button type="button" class="editor-nav-item plan-nav-item" data-editor-section="plan"><i class="fa-solid fa-gem"></i> Mon forfait</button>
+          <button type="button" class="editor-nav-item active" data-editor-section="identity"><i class="fa-solid fa-store"></i> Présentation</button>
+          <button type="button" class="editor-nav-item" data-editor-section="contact"><i class="fa-solid fa-address-card"></i> Contact</button>
+          <button type="button" class="editor-nav-item" data-editor-section="location"><i class="fa-solid fa-map-location-dot"></i> Localisation</button>
+          <button type="button" class="editor-nav-item" data-editor-section="hours"><i class="fa-regular fa-clock"></i> Horaires</button>
+          <button type="button" class="editor-nav-item" data-editor-section="services"><i class="fa-solid fa-list-check"></i> Services</button>
+          <button type="button" class="editor-nav-item" data-editor-section="media"><i class="fa-regular fa-images"></i> Photos</button>
+          <button type="button" class="editor-nav-item" data-editor-section="official"><i class="fa-solid fa-shield-halved"></i> Données officielles</button>
+        </aside>
+
+        <main class="business-editor-main">
+          <div id="business-editor-loading" class="business-editor-loading">Chargement…</div>
+
+          <form id="business-editor-form" style="display:none;">
+            <input type="hidden" id="editor-entreprise-id">
+
+            <section class="editor-section" data-editor-panel="plan">
+              <div class="editor-section-heading">
+                <div><span><i class="fa-solid fa-gem"></i></span><h3>Mon forfait Zotadress</h3></div>
+                <p>Votre forfait détermine les outils disponibles et votre niveau de visibilité.</p>
+              </div>
+
+              <div class="editor-plan-summary" id="editor-plan-summary">
+                <div>
+                  <span class="editor-plan-kicker">Forfait actuel</span>
+                  <strong id="editor-plan-name">Essentiel</strong>
+                  <p id="editor-plan-description">Chargement du forfait…</p>
+                </div>
+                <button type="button" class="btn-primary editor-change-plan" id="btn-change-business-plan">
+                  <i class="fa-solid fa-arrow-up-right-dots"></i>
+                  Voir les forfaits
+                </button>
+              </div>
+
+              <div class="editor-plan-usage-grid">
+                <div class="editor-plan-usage-card">
+                  <span>Photos utilisées</span>
+                  <strong id="editor-photo-usage">0 / 3</strong>
+                </div>
+                <div class="editor-plan-usage-card">
+                  <span>Services renseignés</span>
+                  <strong id="editor-service-usage">0 / 3</strong>
+                </div>
+                <div class="editor-plan-usage-card">
+                  <span>Priorité carte</span>
+                  <strong id="editor-map-priority">Normale</strong>
+                </div>
+              </div>
+
+              <div class="editor-plan-features" id="editor-plan-features"></div>
+            </section>
+
+            <section class="editor-section active" data-editor-panel="identity">
+              <div class="editor-section-heading">
+                <div><span>01</span><h3>Présentation de l'établissement</h3></div>
+                <p>Ce sont les informations principales vues par vos futurs clients.</p>
+              </div>
+              <div class="editor-grid two">
+                <div class="form-group"><label>Nom commercial affiché</label><input type="text" id="editor-display-name" maxlength="120" placeholder="Nom visible sur Zotadress"></div>
+                <div class="form-group"><label>Zone desservie</label><input type="text" id="editor-service-area" maxlength="160" placeholder="Ex : Saint-Paul et toute l'île"></div>
+              </div>
+              <div class="form-group"><label>Description</label><textarea id="editor-description" rows="7" maxlength="2500" placeholder="Présentez votre établissement, votre savoir-faire et ce qui vous distingue."></textarea><small class="field-help">Jusqu'à 2 500 caractères.</small></div>
+              <div class="editor-publish-card">
+                <div><strong>Publier ma fiche enrichie</strong><p>Si désactivé, seules les données officielles restent visibles au public.</p></div>
+                <label class="switch"><input type="checkbox" id="editor-is-published"><span class="switch-slider"></span></label>
+              </div>
+            </section>
+
+            <section class="editor-section" data-editor-panel="contact">
+              <div class="editor-section-heading"><div><span>02</span><h3>Contact & présence en ligne</h3></div><p>Ajoutez uniquement les coordonnées que vous souhaitez rendre publiques.</p></div>
+              <div class="editor-grid two">
+                <div class="form-group"><label>Téléphone</label><input type="tel" id="editor-phone" placeholder="02 62 XX XX XX"></div>
+                <div class="form-group"><label>WhatsApp</label><input type="tel" id="editor-whatsapp" placeholder="06 92 XX XX XX"></div>
+                <div class="form-group"><label>Email public</label><input type="email" id="editor-public-email" placeholder="contact@entreprise.re"></div>
+                <div class="form-group"><label>Site internet</label><input type="url" id="editor-website" placeholder="https://..."></div>
+                <div class="form-group"><label>Lien de réservation</label><input type="url" id="editor-appointment-url" placeholder="https://..."></div>
+                <div class="form-group"><label>Instagram</label><input type="text" id="editor-instagram" placeholder="@votrecompte ou URL"></div>
+                <div class="form-group"><label>Facebook</label><input type="text" id="editor-facebook" placeholder="Nom de page ou URL"></div>
+                <div class="form-group"><label>TikTok</label><input type="text" id="editor-tiktok" placeholder="@votrecompte ou URL"></div>
+                <div class="form-group"><label>LinkedIn</label><input type="text" id="editor-linkedin" placeholder="Page ou URL"></div>
+              </div>
+              <div class="editor-subheading"><h4>Adresse affichée</h4><p>Vous pouvez conserver l'adresse officielle ou afficher une adresse commerciale plus adaptée.</p></div>
+              <div class="form-group"><label>Adresse</label><input type="text" id="editor-display-address" placeholder="Rue, numéro, résidence..."></div>
+              <div class="editor-grid two"><div class="form-group"><label>Code postal</label><input type="text" id="editor-display-postal" maxlength="5"></div><div class="form-group"><label>Ville</label><input type="text" id="editor-display-city"></div></div>
+            </section>
+
+            <section class="editor-section" data-editor-panel="location">
+              <div class="editor-section-heading">
+                <div><span><i class="fa-solid fa-map-location-dot"></i></span><h3>Localisation sur la carte</h3></div>
+                <p>Déplacez le marqueur sur l'entrée exacte de votre établissement. Cette position sera utilisée par Zotadress et pour l'itinéraire.</p>
+              </div>
+              <div class="editor-location-card">
+                <div class="location-picker-heading">
+                  <div>
+                    <strong>Position publique</strong>
+                    <small>La donnée officielle reste conservée séparément.</small>
+                  </div>
+                  <button type="button" class="btn-location-reset" id="btn-reset-editor-location">
+                    <i class="fa-solid fa-rotate-left"></i> Revenir à la position officielle
+                  </button>
+                </div>
+                <div id="editor-location-map" class="business-location-map editor-location-map"></div>
+                <div class="location-coordinate-row">
+                  <span><i class="fa-solid fa-location-dot"></i> Position utilisée sur Zotadress</span>
+                  <strong id="editor-location-status">Chargement…</strong>
+                </div>
+                <input type="hidden" id="editor-map-latitude">
+                <input type="hidden" id="editor-map-longitude">
+              </div>
+            </section>
+
+            <section class="editor-section" data-editor-panel="hours">
+              <div class="editor-section-heading"><div><span>03</span><h3>Horaires d'ouverture</h3></div><p>Définissez vos horaires habituels. Vous pourrez les modifier à tout moment.</p></div>
+              <div id="editor-hours-grid" class="editor-hours-grid"></div>
+            </section>
+
+            <section class="editor-section" data-editor-panel="services">
+              <div class="editor-section-heading"><div><span>04</span><h3>Services & informations pratiques</h3></div><p>Un élément par ligne pour obtenir une fiche claire et lisible.</p></div>
+              <div class="form-group"><label>Services proposés</label><textarea id="editor-services" rows="8" placeholder="Coupe homme
+Coloration
+Barbier"></textarea></div>
+              <div class="editor-grid two">
+                <div class="form-group"><label>Moyens de paiement</label><textarea id="editor-payment-methods" rows="5" placeholder="Carte bancaire
+Espèces
+Paiement mobile"></textarea></div>
+                <div class="form-group"><label>Accessibilité / équipements</label><textarea id="editor-accessibility" rows="5" placeholder="Accès PMR
+Parking
+Climatisation"></textarea></div>
+              </div>
+            </section>
+
+            <section class="editor-section" data-editor-panel="media">
+              <div class="editor-section-heading"><div><span>05</span><h3>Logo, couverture & galerie</h3></div><p>Formats JPG, PNG ou WebP. 10 Mo maximum par image.</p></div>
+              <div class="media-feature-grid">
+                <div class="media-feature-card"><strong>Logo</strong><div id="editor-logo-preview" class="media-feature-preview logo-preview"><i class="fa-regular fa-image"></i></div><label class="btn-media-upload">Choisir un logo<input type="file" id="editor-logo-file" accept="image/jpeg,image/png,image/webp" hidden></label></div>
+                <div class="media-feature-card"><strong>Photo de couverture</strong><div id="editor-cover-preview" class="media-feature-preview cover-preview"><i class="fa-regular fa-image"></i></div><label class="btn-media-upload">Choisir une couverture<input type="file" id="editor-cover-file" accept="image/jpeg,image/png,image/webp" hidden></label></div>
+              </div>
+              <div class="editor-gallery-heading"><div><h4>Galerie photos</h4><p id="editor-gallery-limit-text">Ajoutez plusieurs photos de votre établissement, vos produits ou réalisations.</p></div><label class="btn-media-upload primary"><i class="fa-solid fa-plus"></i> Ajouter des photos<input type="file" id="editor-gallery-files" accept="image/jpeg,image/png,image/webp" multiple hidden></label></div>
+              <div class="editor-gallery-autosave-note"><i class="fa-solid fa-cloud-arrow-up"></i><span><strong>Enregistrement automatique :</strong> chaque photo est enregistrée sur votre fiche dès que l’envoi est terminé.</span></div>
+              <div id="editor-gallery-grid" class="editor-gallery-grid"></div>
+            </section>
+
+            <section class="editor-section" data-editor-panel="official">
+              <div class="editor-section-heading"><div><span>06</span><h3>Données officielles</h3></div><p>Ces données proviennent de votre base officielle et ne sont pas modifiables depuis cet espace.</p></div>
+              <div id="editor-official-data" class="official-data-grid"></div>
+            </section>
+
+            <div class="editor-savebar">
+              <div><span id="editor-save-status">✓ Aucune modification à enregistrer</span><small>Les changements sont sécurisés par votre accès propriétaire.</small></div>
+              <button type="submit" class="btn-primary btn-editor-save is-clean" id="btn-save-business-profile" disabled><i class="fa-solid fa-check"></i> Tout est enregistré</button>
+            </div>
+          </form>
+        </main>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- =====================================================
+       CHOIX DU FORFAIT PROFESSIONNEL
+  ====================================================== -->
+
+  <div class="business-plan-overlay" id="business-plan-modal" aria-hidden="true">
+    <div class="business-plan-shell">
+      <button type="button" class="business-plan-close" id="btn-close-business-plan" aria-label="Fermer">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <div class="business-plan-header">
+        <span class="business-plan-eyebrow">Zotadress Pro</span>
+        <h2>Choisissez le forfait adapté à votre établissement</h2>
+        <p>Vous pouvez commencer gratuitement et changer de forfait à tout moment.</p>
+      </div>
+
+      <div class="business-plan-notice" id="business-plan-notice" style="display:none;"></div>
+      <div class="business-plan-grid" id="business-plan-grid">
+        <div class="business-plan-loading">Chargement des forfaits…</div>
+      </div>
+
+      <div class="business-plan-footer">
+        <i class="fa-solid fa-shield-halved"></i>
+        <span>Votre forfait actif est toujours vérifié côté Supabase. Les forfaits payants seront reliés au paiement sécurisé lors de l'étape Stripe.</span>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- =====================================================
+       ADMIN DASHBOARD
+  ====================================================== -->
+
+  <div
+    class="admin-modal-overlay"
+    id="admin-modal"
+  >
+
+    <div class="admin-dashboard-container">
+
+
+      <!-- =================================================
+           ADMIN SIDEBAR
+      ================================================== -->
+
+      <aside class="admin-sidebar">
+
+        <div class="admin-brand">
+
+          <div class="admin-logo">
+
+            <i class="fa-solid fa-shield-halved"></i>
+
+          </div>
+
+
+          <div>
+
+            <h3>
+              Zotadress<span>.re</span>
+            </h3>
+
+            <p>
+              Administration
+            </p>
+
+          </div>
+
+        </div>
+
+
+        <nav class="admin-menu">
+
+          <a
+            href="#"
+            class="admin-menu-item active"
+            data-admin-view="pending"
+          >
+
+            <i class="fa-solid fa-inbox"></i>
+
+            À traiter
+
+            <span
+              class="badge-pending-count"
+              id="badge-pending-count"
+            >
+              0
+            </span>
+
+          </a>
+
+
+          <a
+            href="#"
+            class="admin-menu-item"
+            data-admin-view="claims"
+          >
+
+            <i class="fa-solid fa-user-check"></i>
+
+            Revendications
+
+          </a>
+
+
+          <a
+            href="#"
+            class="admin-menu-item"
+            data-admin-view="new"
+          >
+
+            <i class="fa-solid fa-store"></i>
+
+            Nouveaux établissements
+
+          </a>
+
+
+          <a
+            href="#"
+            class="admin-menu-item"
+            data-admin-view="approved"
+          >
+
+            <i class="fa-solid fa-circle-check"></i>
+
+            Validées
+
+          </a>
+
+
+          <a
+            href="#"
+            class="admin-menu-item"
+            data-admin-view="rejected"
+          >
+
+            <i class="fa-solid fa-circle-xmark"></i>
+
+            Refusées
+
+          </a>
+
+        </nav>
+
+
+        <div class="admin-user-profile">
+
+          <div class="avatar-admin">
+            A
+          </div>
+
+
+          <div class="admin-info">
+
+            <strong>
+              Administrateur
+            </strong>
+
+            <span id="admin-user-email">
+              -
+            </span>
+
+          </div>
+
+
+          <button
+            class="btn-logout"
+            id="btn-admin-logout"
+          >
+
+            <i class="fa-solid fa-power-off"></i>
+
+          </button>
+
+        </div>
+
+      </aside>
+
+
+      <!-- =================================================
+           ADMIN CONTENU PRINCIPAL
+      ================================================== -->
+
+      <main class="admin-main-content">
+
+        <header class="admin-topbar">
+
+          <div>
+
+            <p class="admin-eyebrow">
+              Centre de modération
+            </p>
+
+
+            <h1 id="admin-view-title">
+              Demandes à traiter
+            </h1>
+
+
+            <p class="admin-subtitle-text">
+
+              Vérifiez les informations avant d'accorder
+              la gestion d'une entreprise.
+
+            </p>
+
+          </div>
+
+
+          <button
+            class="admin-close-btn"
+            id="btn-close-admin-dashboard"
+          >
+
+            <i class="fa-solid fa-xmark"></i>
+
+          </button>
+
+        </header>
+
+
+        <!-- =================================================
+             STATS ADMIN
+        ================================================== -->
+
+        <div class="admin-stats-grid">
+
+          <div class="admin-stat-card warning">
+
+            <div class="stat-icon">
+
+              <i class="fa-solid fa-hourglass-half"></i>
+
+            </div>
+
+
+            <div>
+
+              <span
+                class="stat-number"
+                id="admin-pending-total"
+              >
+                0
+              </span>
+
+              <span class="stat-label">
+                À traiter
+              </span>
+
+            </div>
+
+          </div>
+
+
+          <div class="admin-stat-card info">
+
+            <div class="stat-icon">
+
+              <i class="fa-solid fa-user-check"></i>
+
+            </div>
+
+
+            <div>
+
+              <span
+                class="stat-number"
+                id="admin-claim-total"
+              >
+                0
+              </span>
+
+              <span class="stat-label">
+                Revendications
+              </span>
+
+            </div>
+
+          </div>
+
+
+          <div class="admin-stat-card success">
+
+            <div class="stat-icon">
+
+              <i class="fa-solid fa-store"></i>
+
+            </div>
+
+
+            <div>
+
+              <span
+                class="stat-number"
+                id="admin-new-total"
+              >
+                0
+              </span>
+
+              <span class="stat-label">
+                Ajouts demandés
+              </span>
+
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <!-- =================================================
+             ADMIN TOOLBAR
+        ================================================== -->
+
+        <div class="admin-toolbar">
+
+          <div class="admin-search-box">
+
+            <i class="fa-solid fa-magnifying-glass"></i>
+
+            <input
+              type="text"
+              id="admin-search-input"
+              placeholder="Nom, SIRET, demandeur..."
+            >
+
+          </div>
+
+
+          <button
+            type="button"
+            class="btn-admin-refresh"
+            id="btn-admin-refresh"
+          >
+
+            <i class="fa-solid fa-rotate"></i>
+
+            Actualiser
+
+          </button>
+
+        </div>
+
+
+        <!-- =================================================
+             LISTE DES DEMANDES
+        ================================================== -->
+
+        <div
+          id="admin-request-list"
+          class="admin-request-list"
+        >
+
+          <div class="admin-empty">
+            Chargement…
+          </div>
+
+        </div>
+
+      </main>
+
+    </div>
+
+  </div>
+
+
+  <!-- =====================================================
+       ADMIN REVIEW
+  ====================================================== -->
+
+  <div
+    class="review-overlay"
+    id="admin-review-modal"
+  >
+
+    <div class="review-panel">
+
+      <button
+        type="button"
+        class="review-close"
+        id="btn-close-review"
+      >
+
+        <i class="fa-solid fa-xmark"></i>
+
+      </button>
+
+
+      <div id="review-content">
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- =====================================================
+       LIBRAIRIES
+  ====================================================== -->
+
+  <script
+    src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
+  ></script>
+
+
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+  ></script>
+
+
+  <script
+    src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.js"
+  ></script>
+
+
+  <script src="script.js"></script>
+
+
+<div id="zot-toast" class="zot-toast" role="status" aria-live="polite"></div>
+
+</body>
+
+</html>
+<!-- ===== FIN INDEX.HTML ZOTADRESS — VERSION ABONNEMENTS ===== -->
